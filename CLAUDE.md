@@ -118,4 +118,8 @@ Don't trust this snapshot past its own edit — cross-check `git log --all --one
 - Repo uses a **flat layout**, not `CODING_STANDARDS.md`'s `src/<package>/`. Accepted deviation,
   logged in the PRD scope-change log. Do not migrate it as a side effect of another task.
 - Logging is `print`, not the `logging` module — a standards deviation, not yet scheduled.
+- The eval agent pass sleeps 60s between questions (`_AGENT_PASS_SLEEP_S` in `evals/eval.py`).
+  Groq caps `openai/gpt-oss-120b` at 10 requests per minute and one question makes at least 7,
+  so a shorter pause fails every question after the second. A question that needs several
+  codegen retries can still exceed the cap on its own.
 - No `LICENSE` file and no repo topics — open item in `docs/05-TEST-LAUNCH.md`.

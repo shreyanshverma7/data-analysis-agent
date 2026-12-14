@@ -1,5 +1,5 @@
-# D9: two-pass eval — pass 1 runs the 70B agent (25s sleep to stay under 12K TPM),
-# pass 2 runs the 17B Scout judge on cached answers (30K TPM, no sleep needed).
+# D9: two-pass eval — pass 1 runs the agent (paced, see _AGENT_PASS_SLEEP_S),
+# pass 2 runs the smaller judge model on cached answers (no sleep needed).
 # Re-run judge only: python evals/eval.py --judge-pass
 
 import argparse
@@ -17,6 +17,13 @@ from agent import run_agent
 from evals.judge import evaluate
 
 _DEFAULT_EVAL_SET = os.path.join(os.path.dirname(__file__), "titanic_eval_set.jsonl")
+
+# Groq caps the agent model at 10 requests per minute and one question makes at
+# least 7 (two plans, two codegens, critic, narrative, synthesis). The old 25s
+# pause was sized for a tokens-per-minute limit: by the third question the
+# requests-per-minute cap tripped and every later question failed. A full minute
+# after each question gives the next one an empty window.
+_AGENT_PASS_SLEEP_S = 60
 
 
 def _cache_path(eval_set: str) -> str:
@@ -89,8 +96,8 @@ def run_agent_pass(eval_set: str, dataset: str | None, limit: int | None = None)
             })
 
         if i < len(entries):
-            print(f"  sleeping 25s...")
-            time.sleep(25)
+            print(f"  sleeping {_AGENT_PASS_SLEEP_S}s...")
+            time.sleep(_AGENT_PASS_SLEEP_S)
 
     with open(cache_file, "w") as f:
         json.dump(cache, f, indent=2)
