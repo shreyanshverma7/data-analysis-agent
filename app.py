@@ -130,7 +130,7 @@ if not st.session_state.df_csv:
 <ul>
 <li>Upload any <strong>CSV, Excel, or JSON</strong> file in the sidebar</li>
 <li>Parallel <strong>stats + visualization agents</strong> run simultaneously</li>
-<li>Eval-tested: <strong>1.00 numeric accuracy</strong> on Titanic · <strong>0.90</strong> on Wine Quality</li>
+<li>Eval-tested: <strong>0.93 numeric accuracy</strong> on Titanic · <strong>1.00</strong> on Wine Quality</li>
 </ul>
 </div>
 """, unsafe_allow_html=True)
